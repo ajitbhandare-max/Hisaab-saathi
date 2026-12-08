@@ -37,7 +37,7 @@ const I = {
     copy: 'Copy', copied: 'Copied', wa: 'Send on WhatsApp', print: 'Print or save as PDF',
     ics: 'Add reminders to my calendar', restart: 'Start a new claim',
     timer: 'AI time: {s} seconds in total (reading + drafting).',
-    foot: 'Hisaab Saathi drafts and suggests. It never decides. Built for the Be10X Build for Good hackathon.',
+    foot: 'Hisaab Saathi drafts and suggests. It never decides.',
     tabLocal: 'English',
     notWage: 'This does not look like an unpaid-wages problem. Tell us about work you did and money you did not receive.',
     unreadable: 'The AI could not read this. Try a clearer, closer photo or type the details.',
