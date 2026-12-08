@@ -105,6 +105,31 @@ test('callGemini accepts JSON wrapped in markdown fences or chatter', async () =
   assert.deepEqual(await callGemini({ ...ctx, system: 's', parts: [], schema: {} }), { d: 4 });
 });
 
+test('upstream failures carry a short technical detail (and never the key)', async () => {
+  reset(); mock.queue.push({ status: 500, body: 'boom' }, { status: 500, body: 'boom' }, { status: 500, body: 'model overloaded' });
+  await assert.rejects(callGemini({ ...ctx, system: 's', parts: [], schema: {} }), (e) => e.code === 'UPSTREAM' && /Google API 500: model overloaded/.test(e.detail) && !e.detail.includes('test-key'));
+});
+
+test('callGemini caps "thinking", and drops it if the model rejects it', async () => {
+  reset(); mock.queue.push({ status: 400, body: 'Budget 0 is invalid. This model only works in thinking mode. thinking_budget' }, mock.ok({ e: 5 }));
+  const out = await callGemini({ ...ctx, thinkingBudget: 0, system: 's', parts: [], schema: {} });
+  assert.deepEqual(out, { e: 5 });
+  assert.equal(mock.calls[0].body.generationConfig.thinkingConfig.thinkingBudget, 0);
+  assert.equal(mock.calls[1].body.generationConfig.thinkingConfig, undefined);
+});
+test('callGemini gives up cleanly (TIMEOUT) instead of letting the host kill it', async () => {
+  const slow = async () => { const e = new Error('The operation was aborted due to timeout'); e.name = 'TimeoutError'; throw e; };
+  await assert.rejects(callGemini({ ...ctx, fetchImpl: slow, system: 's', parts: [], schema: {} }), (e) => e.code === 'TIMEOUT' && e.status === 504);
+  let t = 0; // fake clock: first look at the budget is fine, then 50 s have passed
+  await assert.rejects(callGemini({ ...ctx, now: () => (t += 50_000), system: 's', parts: [], schema: {} }), (e) => e.code === 'TIMEOUT');
+});
+test('callGemini does not retry when too little time is left', async () => {
+  reset(); mock.queue.push({ status: 429, body: '{}' });
+  let t = 0;
+  await assert.rejects(callGemini({ ...ctx, totalMs: 20_000, now: () => (t += 4_000), system: 's', parts: [], schema: {} }), (e) => e.code === 'QUOTA' || e.code === 'TIMEOUT');
+  assert.equal(mock.calls.length <= 1, true);
+});
+
 // ---- extract ----
 test('runExtract: story is wrapped as data, photos attached, output normalised', async () => {
   reset();

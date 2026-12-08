@@ -27,11 +27,13 @@ export default async function handler(req, res) {
     return res.status(429).json({ ok: false, error: { code: 'RATE', message: 'Too many requests. Wait a minute and try again.' } });
   }
 
+  let action = '?';
   try {
     let body = req.body;
     if (typeof body === 'string') body = JSON.parse(body);
     if (!body || typeof body !== 'object') throw new HisaabError('BAD_REQUEST', 'Send a JSON body.', 400);
     if (!apiKey) throw new HisaabError('NO_KEY', 'The server has no Gemini key yet.', 500);
+    action = body.action;
     const ctx = { apiKey, model, baseUrl };
     let data;
     if (body.action === 'extract') data = await runExtract(body, ctx);
@@ -39,7 +41,10 @@ export default async function handler(req, res) {
     else throw new HisaabError('BAD_ACTION', 'Unknown action.', 400);
     return res.status(200).json({ ok: true, data });
   } catch (e) {
-    const err = e instanceof HisaabError ? e : new HisaabError('SERVER', 'Something went wrong. Please try again.', 500);
-    return res.status(err.status).json({ ok: false, error: { code: err.code, message: err.message } });
+    const err = e instanceof HisaabError
+      ? e
+      : new HisaabError('SERVER', 'Something went wrong. Please try again.', 500, `${e?.name || 'Error'}: ${e?.message || ''}`.slice(0, 200));
+    console.error('[analyze]', action, err.code, err.detail || err.message); // visible in Vercel > Logs
+    return res.status(err.status).json({ ok: false, error: { code: err.code, message: err.message, detail: err.detail || undefined } });
   }
 }

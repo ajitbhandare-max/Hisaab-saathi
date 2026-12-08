@@ -200,9 +200,12 @@ async function api(action, payload) {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ action, ...payload }),
     });
+    const raw = await r.text();
     let j;
-    try { j = await r.json(); } catch { throw new HisaabError('SERVER', t('e_generic')); }
-    if (!j.ok) throw new HisaabError(j.error?.code || 'SERVER', j.error?.message || t('e_generic'));
+    try { j = JSON.parse(raw); } catch {
+      throw new HisaabError('SERVER', t('e_generic'), 0, `HTTP ${r.status}: ${raw.replace(/\s+/g, ' ').slice(0, 100)}`);
+    }
+    if (!j.ok) throw new HisaabError(j.error?.code || 'SERVER', j.error?.message || t('e_generic'), 0, j.error?.detail || '');
     return j.data;
   } finally {
     S.aiMs += performance.now() - t0;
@@ -211,10 +214,11 @@ async function api(action, payload) {
 
 function errText(e) {
   const code = e?.code;
-  if (code === 'EMPTY' || code === 'QUOTA' || code === 'NETWORK') return t('e_' + code);
-  if (code === 'NO_KEY' || code === 'BAD_KEY') return t('e_setup');
+  if (code === 'EMPTY') return t('e_EMPTY');
+  if (code === 'NO_KEY') return t('e_setup');
   if (e instanceof TypeError) return t('e_NETWORK');
-  return e?.message || t('e_generic');
+  const base = ['QUOTA', 'NETWORK'].includes(code) ? t('e_' + code) : (e?.message || t('e_generic'));
+  return e?.detail ? `${base} [${e.detail}]` : base;
 }
 
 // ---------- photos ----------
