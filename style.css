@@ -64,8 +64,7 @@ h2 { font-family: 'Kalam', 'Mukta', cursive; font-weight: 700; font-size: 24px; 
 .example mark { background: linear-gradient(transparent 12%, var(--hl) 12%, var(--hl) 88%, transparent 88%); color: inherit; padding: 0 6px; }
 .example small { display: block; color: var(--muted); font-size: 15px; }
 
-.keypanel { margin: var(--line) 0; padding: 0; }
-.keypanel[hidden], .step[hidden] { display: none; }
+.step[hidden] { display: none; }
 
 .stepper { list-style: none; padding: 0; display: flex; gap: 8px; margin: calc(var(--line) * 1.5) 0 var(--line); }
 .stepper li { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 16px; flex: 1; }

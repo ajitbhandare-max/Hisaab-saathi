@@ -29,13 +29,11 @@ GEMINI_API_KEY=your_key_here node dev-server.mjs      # Windows PowerShell:  $en
 # open http://localhost:3000 and click "Try with sample data"
 ```
 
-If you start it without a key, the page asks you to paste one. It is kept in that browser tab only. Use **Change API key** at the bottom of the page to replace it (saving an empty box clears it). A key Google rejects is forgotten and the box reopens.
-
-On Vercel the key is the `GEMINI_API_KEY` environment variable: change it in Project Settings → Environment Variables, then redeploy.
+The key is read only from the `GEMINI_API_KEY` environment variable. The page has no key box. If the variable is missing, the page says the site is not set up yet.
 
 ## Put it on the public internet (required: "localhost doesn't count")
 
-**Option A: Vercel (recommended, key stays secret on the server)**
+**Vercel (key stays secret on the server)**
 1. Put this folder in a new GitHub repo (github.com → New → upload files).
 2. vercel.com → Add New Project → import the repo. No build settings needed.
 3. Settings → Environment Variables → add `GEMINI_API_KEY` = your key. Redeploy.
@@ -43,8 +41,9 @@ On Vercel the key is the `GEMINI_API_KEY` environment variable: change it in Pro
 
 Or from a terminal in this folder: `npx vercel --prod`, then `npx vercel env add GEMINI_API_KEY production` and `npx vercel --prod` again.
 
-**Option B: Netlify Drop (no GitHub, no server)**
-Drag this folder onto <https://app.netlify.com/drop>. It has no server, so the page shows the "paste your Gemini key" box. Good enough to give judges a live link, but then visitors need their own free key. Prefer Option A.
+Use Vercel (or any host that runs Node serverless functions and lets you set an environment variable). A purely static host will not work, because there is nowhere to keep the key secret.
+
+To change the key later: Project Settings → Environment Variables → edit `GEMINI_API_KEY`, then redeploy.
 
 If the model name errors, set `GEMINI_MODEL` to the newest Flash model. The default is the alias `gemini-flash-latest`.
 

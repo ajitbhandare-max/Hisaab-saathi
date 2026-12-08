@@ -1,6 +1,6 @@
 import {
-  runExtract, runDraft, computeDues, normalizeFacts, missingFacts, fmtINR,
-  buildIcs, DISCLAIMERS, LIMITS, DEFAULT_MODEL, HisaabError,
+  computeDues, normalizeFacts, missingFacts, fmtINR,
+  buildIcs, DISCLAIMERS, LIMITS, HisaabError,
 } from './lib/core.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -21,8 +21,6 @@ const I = {
     photoBtn: 'Add photo', photoHint: 'Up to 3 photos',
     readBtn: 'Read my hisaab', sampleBtn: 'Try with sample data',
     busyRead: 'Reading your hisaab…',
-    keyText: 'This site has no AI key yet. Paste a free Gemini key to try it. It stays in this browser tab only.',
-    keyLabel: 'Gemini API key (from aistudio.google.com/apikey)', keySave: 'Save key', keyChange: 'Change API key',
     reviewLede: 'Check what the AI found. Fix anything wrong. These facts are yours, and so is the decision.',
     confHigh: 'AI confidence: high', confMedium: 'AI confidence: medium', confLow: 'AI confidence: low. Check every number.',
     f_worker: 'Your name', f_employer: 'Contractor or company (who owes you)', f_place: 'Work place (area, city)',
@@ -47,6 +45,7 @@ const I = {
     e_QUOTA: 'The free AI limit for today is used up. Try again later.',
     e_NETWORK: 'No connection to the AI service. Check the internet and try again.',
     e_generic: 'Something went wrong. Please try again.',
+    e_setup: 'This site is not set up yet: the AI key is missing on the server. Please tell the site owner.',
     sampleLoadFail: 'Could not load the sample photo. The sample text was added.',
     photoFail: 'This photo could not be opened. Try a JPG or PNG.',
   },
@@ -64,8 +63,6 @@ const I = {
     photoBtn: 'फ़ोटो जोड़ें', photoHint: 'ज़्यादा से ज़्यादा 3 फ़ोटो',
     readBtn: 'मेरा हिसाब पढ़ें', sampleBtn: 'नमूना डेटा से देखें',
     busyRead: 'आपका हिसाब पढ़ रहे हैं…',
-    keyText: 'इस साइट पर अभी AI की key नहीं है। आज़माने के लिए मुफ़्त Gemini key डालें। यह सिर्फ़ इसी टैब में रहती है।',
-    keyLabel: 'Gemini API key (aistudio.google.com/apikey से)', keySave: 'key सेव करें', keyChange: 'API key बदलें',
     reviewLede: 'AI ने जो पढ़ा उसे जाँचिए। कुछ गलत हो तो सुधारिए। ये जानकारी आपकी है, फ़ैसला भी आपका।',
     confHigh: 'AI का भरोसा: ज़्यादा', confMedium: 'AI का भरोसा: मध्यम', confLow: 'AI का भरोसा: कम। हर संख्या जाँचिए।',
     f_worker: 'आपका नाम', f_employer: 'ठेकेदार या कंपनी (जिसे पैसे देने हैं)', f_place: 'काम की जगह (इलाका, शहर)',
@@ -90,6 +87,7 @@ const I = {
     e_QUOTA: 'आज की मुफ़्त AI सीमा पूरी हो गई। बाद में फिर कोशिश करें।',
     e_NETWORK: 'AI सेवा से जुड़ नहीं पाए। इंटरनेट जाँचिए और फिर कोशिश कीजिए।',
     e_generic: 'कुछ गड़बड़ हुई। कृपया फिर कोशिश कीजिए।',
+    e_setup: 'यह साइट अभी तैयार नहीं है: सर्वर पर AI key नहीं है। कृपया साइट के मालिक को बताइए।',
     sampleLoadFail: 'नमूना फ़ोटो नहीं खुली। नमूना लिखावट जोड़ दी गई है।',
     photoFail: 'यह फ़ोटो नहीं खुल पाई। JPG या PNG आज़माइए।',
   },
@@ -107,8 +105,6 @@ const I = {
     photoBtn: 'फोटो जोडा', photoHint: 'जास्तीत जास्त 3 फोटो',
     readBtn: 'माझा हिशोब वाचा', sampleBtn: 'नमुना माहितीने पाहा',
     busyRead: 'तुमचा हिशोब वाचत आहे…',
-    keyText: 'या साइटवर अजून AI key नाही. वापरून पाहण्यासाठी मोफत Gemini key टाका. ती फक्त याच टॅबमध्ये राहते.',
-    keyLabel: 'Gemini API key (aistudio.google.com/apikey वरून)', keySave: 'key सेव्ह करा', keyChange: 'API key बदला',
     reviewLede: 'AI ने जे वाचले ते तपासा. चूक असल्यास सुधारा. ही माहिती तुमची आहे, निर्णयही तुमचा.',
     confHigh: 'AI चा विश्वास: जास्त', confMedium: 'AI चा विश्वास: मध्यम', confLow: 'AI चा विश्वास: कमी. प्रत्येक आकडा तपासा.',
     f_worker: 'तुमचे नाव', f_employer: 'ठेकेदार किंवा कंपनी (ज्यांनी पैसे द्यायचे)', f_place: 'कामाची जागा (भाग, शहर)',
@@ -133,6 +129,7 @@ const I = {
     e_QUOTA: 'आजची मोफत AI मर्यादा संपली. नंतर पुन्हा प्रयत्न करा.',
     e_NETWORK: 'AI सेवेशी जोडता आले नाही. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.',
     e_generic: 'काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.',
+    e_setup: 'ही साइट अजून तयार नाही: सर्वरवर AI key नाही. कृपया साइटच्या मालकाला सांगा.',
     sampleLoadFail: 'नमुना फोटो उघडला नाही. नमुना मजकूर जोडला आहे.',
     photoFail: 'हा फोटो उघडता आला नाही. JPG किंवा PNG वापरून पाहा.',
   },
@@ -142,7 +139,7 @@ const SAMPLE_STORY = 'मेरा नाम रमेश कुमार है
 const SPEECH = { en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN' };
 
 // ---------- state ----------
-const S = { lang: 'en', mode: 'unknown', key: '', model: DEFAULT_MODEL, files: [], extract: null, draft: null, aiMs: 0, tab: 'local', rec: null };
+const S = { lang: 'en', files: [], extract: null, draft: null, aiMs: 0, tab: 'local', rec: null };
 const t = (k) => I[S.lang][k] ?? I.en[k] ?? k;
 const store = {
   get(k) { try { return sessionStorage.getItem(k) || ''; } catch { return ''; } },
@@ -169,7 +166,7 @@ function applyLang() {
   const set = (id, key) => { const e = $(id); if (e) e.textContent = t(key); };
   [['tagline', 'tagline'], ['exampleNote', 'exampleNote'], ['demoNote', 'demoNote'], ['st1', 'st1'], ['st2', 'st2'], ['st3', 'st3'],
     ['storyLabel', 'storyLabel'], ['photoLabel', 'photoLabel'], ['photoBtn', 'photoBtn'], ['photoHint', 'photoHint'],
-    ['readBtn', 'readBtn'], ['sampleBtn', 'sampleBtn'], ['keyText', 'keyText'], ['keyLabel', 'keyLabel'], ['keySave', 'keySave'], ['keyChange', 'keyChange'],
+    ['readBtn', 'readBtn'], ['sampleBtn', 'sampleBtn'],
     ['reviewLede', 'reviewLede'], ['notesTitle', 'notesTitle'], ['draftBtn', 'draftBtn'], ['backBtn', 'backBtn'],
     ['h_msg', 'h_msg'], ['h_letter', 'h_letter'], ['h_check', 'h_check'], ['h_steps', 'h_steps'],
     ['copyMsg', 'copy'], ['copyLetter', 'copy'], ['waLink', 'wa'], ['printBtn', 'print'], ['icsBtn', 'ics'],
@@ -195,43 +192,18 @@ function showStep(n, scroll = true) {
   if (scroll) window.scrollTo({ top: $('stepper').offsetTop - 12, behavior: 'smooth' });
 }
 
-// ---------- API (server key, or the visitor's own key) ----------
-async function detectMode() {
-  try {
-    const r = await fetch('/api/analyze', { cache: 'no-store' });
-    if (r.ok) {
-      const j = await r.json();
-      if (j.serverKey) { S.mode = 'server'; return; }
-    }
-  } catch { /* static host or file preview */ }
-  S.mode = 'browser';
-  S.key = store.get('hisaab_key');
-  $('keyPanel').hidden = Boolean(S.key);
-  $('keyChange').hidden = false;
-}
-
+// ---------- API (the key lives only on the server, in GEMINI_API_KEY) ----------
 async function api(action, payload) {
   const t0 = performance.now();
   try {
-    if (S.mode === 'server') {
-      const r = await fetch('/api/analyze', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action, ...payload }),
-      });
-      let j;
-      try { j = await r.json(); } catch { throw new HisaabError('SERVER', t('e_generic')); }
-      if (!j.ok) throw new HisaabError(j.error?.code || 'SERVER', j.error?.message || t('e_generic'));
-      return j.data;
-    }
-    if (!S.key) { $('keyPanel').hidden = false; throw new HisaabError('NO_KEY', t('keyText')); }
-    const ctx = { apiKey: S.key, model: S.model };
-    return action === 'extract' ? await runExtract(payload, ctx) : await runDraft(payload, ctx);
-  } catch (e) {
-    // a rejected key in browser mode: forget it and ask for a new one
-    if (e?.code === 'BAD_KEY' && S.mode === 'browser') {
-      S.key = ''; store.set('hisaab_key', ''); $('keyPanel').hidden = false;
-    }
-    throw e;
+    const r = await fetch('/api/analyze', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action, ...payload }),
+    });
+    let j;
+    try { j = await r.json(); } catch { throw new HisaabError('SERVER', t('e_generic')); }
+    if (!j.ok) throw new HisaabError(j.error?.code || 'SERVER', j.error?.message || t('e_generic'));
+    return j.data;
   } finally {
     S.aiMs += performance.now() - t0;
   }
@@ -240,6 +212,7 @@ async function api(action, payload) {
 function errText(e) {
   const code = e?.code;
   if (code === 'EMPTY' || code === 'QUOTA' || code === 'NETWORK') return t('e_' + code);
+  if (code === 'NO_KEY' || code === 'BAD_KEY') return t('e_setup');
   if (e instanceof TypeError) return t('e_NETWORK');
   return e?.message || t('e_generic');
 }
@@ -467,14 +440,6 @@ $('tabEn').onclick = () => switchTab('en');
 document.querySelectorAll('[data-copy]').forEach((b) => { b.onclick = () => copyFrom(b.dataset.copy, b); });
 FACT_IDS.forEach((k) => $('f_' + k).addEventListener('input', renderCalc));
 $('contractorMsg').addEventListener('input', () => { $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent($('contractorMsg').value); });
-$('keySave').onclick = () => {
-  const k = $('keyInput').value.trim(); // saving an empty box clears the saved key
-  S.key = k; store.set('hisaab_key', k); $('keyPanel').hidden = Boolean(k); $('keyInput').value = '';
-};
-$('keyChange').onclick = () => {
-  $('keyPanel').hidden = false; $('keyInput').focus();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-};
 
 const saved = store.getL('hisaab_lang');
 const nav = (navigator.language || 'en').slice(0, 2);
@@ -482,4 +447,3 @@ S.lang = I[saved] ? saved : I[nav] ? nav : 'en';
 S.tab = S.lang === 'en' ? 'en' : 'local';
 applyLang();
 showStep(1, false);
-detectMode();
