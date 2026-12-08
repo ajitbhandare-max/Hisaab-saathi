@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hisaab Saathi – unpaid wages, written up</title>
+<meta name="description" content="Photo of your diary and your own words in. A checked wage calculation, a polite message and a complaint letter out.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sheet">
+
+  <header class="top">
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">English</button>
+      <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
+      <button type="button" data-lang="mr" aria-pressed="false">मराठी</button>
+    </div>
+    <h1 class="brand" lang="hi">हिसाब साथी</h1>
+    <p class="tagline" id="tagline"></p>
+    <p class="example" aria-label="Example of the result">
+      <span class="hand" id="exampleLine">17 × ₹700 − ₹3,000 = <mark>₹8,900</mark></span>
+      <small id="exampleNote"></small>
+    </p>
+  </header>
+
+  <aside id="keyPanel" class="keypanel" hidden>
+    <p id="keyText"></p>
+    <label class="field"><span id="keyLabel"></span>
+      <input id="keyInput" type="password" autocomplete="off" spellcheck="false">
+    </label>
+    <button type="button" class="btn ghost" id="keySave"></button>
+  </aside>
+
+  <ol class="stepper" id="stepper" aria-label="Steps">
+    <li data-step="1"><b>1</b><span id="st1"></span></li>
+    <li data-step="2"><b>2</b><span id="st2"></span></li>
+    <li data-step="3"><b>3</b><span id="st3"></span></li>
+  </ol>
+
+  <p class="notice" id="demoNote"></p>
+
+  <!-- STEP 1 -->
+  <section id="s1" class="step">
+    <label class="field" for="story"><span id="storyLabel"></span></label>
+    <textarea id="story" rows="6" maxlength="4000"></textarea>
+    <div class="row">
+      <button type="button" class="btn ghost" id="micBtn"></button>
+      <span class="hint" id="micHint"></span>
+    </div>
+
+    <div class="field"><span id="photoLabel"></span></div>
+    <div class="row">
+      <label class="btn ghost filebtn" for="photos"><span id="photoBtn"></span></label>
+      <input id="photos" type="file" accept="image/*" multiple hidden>
+      <span class="hint" id="photoHint"></span>
+    </div>
+    <ul class="thumbs" id="thumbs"></ul>
+
+    <div class="row">
+      <button type="button" class="btn go" id="readBtn"></button>
+      <button type="button" class="btn link" id="sampleBtn"></button>
+    </div>
+    <p class="msg" id="msg1" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="s2" class="step" hidden>
+    <p class="lede" id="reviewLede"></p>
+    <p class="badge" id="conf"></p>
+    <ul class="asks" id="asks"></ul>
+
+    <div class="grid">
+      <label class="field"><span data-i="f_worker"></span><input id="f_worker_name" autocomplete="off"></label>
+      <label class="field"><span data-i="f_employer"></span><input id="f_employer_name" autocomplete="off"></label>
+      <label class="field"><span data-i="f_place"></span><input id="f_work_location" autocomplete="off"></label>
+      <label class="field"><span data-i="f_work"></span><input id="f_work_type" autocomplete="off"></label>
+      <label class="field"><span data-i="f_from"></span><input id="f_period_start" autocomplete="off"></label>
+      <label class="field"><span data-i="f_to"></span><input id="f_period_end" autocomplete="off"></label>
+      <label class="field"><span data-i="f_days"></span><input id="f_days_worked" inputmode="numeric"></label>
+      <label class="field"><span data-i="f_rate"></span><input id="f_daily_rate" inputmode="decimal"></label>
+      <label class="field wide"><span data-i="f_paid"></span><input id="f_total_paid" inputmode="decimal"></label>
+    </div>
+
+    <div class="calc" id="calc" aria-live="polite"></div>
+    <details class="notes"><summary id="notesTitle"></summary><div id="notes"></div></details>
+
+    <div class="row">
+      <button type="button" class="btn go" id="draftBtn"></button>
+      <button type="button" class="btn ghost" id="backBtn"></button>
+    </div>
+    <p class="msg" id="msg2" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="s3" class="step" hidden>
+    <p class="verdict hand" id="verdict"></p>
+    <p class="lede" id="summary"></p>
+    <p class="timer" id="timer"></p>
+
+    <h2 id="h_msg"></h2>
+    <textarea id="contractorMsg" rows="7"></textarea>
+    <div class="row">
+      <button type="button" class="btn ghost" data-copy="contractorMsg" id="copyMsg"></button>
+      <a class="btn ghost" id="waLink" target="_blank" rel="noopener"></a>
+    </div>
+
+    <h2 id="h_letter"></h2>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabLocal" aria-selected="true"></button>
+      <button type="button" role="tab" id="tabEn" aria-selected="false">English</button>
+    </div>
+    <textarea id="letter" rows="16"></textarea>
+    <div class="row">
+      <button type="button" class="btn ghost" data-copy="letter" id="copyLetter"></button>
+      <button type="button" class="btn ghost" id="printBtn"></button>
+    </div>
+
+    <h2 id="h_check"></h2>
+    <ul class="checks" id="checklist"></ul>
+
+    <h2 id="h_steps"></h2>
+    <ol class="ladder" id="steps"></ol>
+    <div class="row"><button type="button" class="btn ghost" id="icsBtn"></button></div>
+
+    <p class="disclaimer" id="disclaimer"></p>
+    <div class="row"><button type="button" class="btn link" id="restartBtn"></button></div>
+    <p class="msg" id="msg3" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer class="foot" id="foot"></footer>
+  <button type="button" class="btn link" id="keyChange" hidden></button>
+</div>
+
+<div id="printArea" aria-hidden="true"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "hisaab-saathi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI helper that turns a worker's diary photo and spoken story into an unpaid-wages claim pack.",
+  "scripts": {
+    "start": "node dev-server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
